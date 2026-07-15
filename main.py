@@ -11,10 +11,12 @@
 - Удаление записи
 """
 
+import logging
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, status
+from sqlalchemy import text
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,8 +24,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import Base, engine, get_db
 from models import PhoneAddress
 
-# Загрузка переменных окружения из .env файла
 load_dotenv()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -35,13 +37,12 @@ async def lifespan(app: FastAPI):
     # Создание таблиц при запуске
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    print("Таблицы базы данных созданы/проверены")
+    logger.info("Database tables created/verified")
 
     yield
 
-    # Закрытие соединений при остановке
     await engine.dispose()
-    print("Соединения с базой данных закрыты")
+    logger.info("Database connections closed")
 
 
 # Инициализация FastAPI приложения
@@ -69,6 +70,13 @@ class PhoneAddressResponse(BaseModel):
     """Модель ответа с данными о телефоне и адресе"""
     phone: str
     address: str
+
+
+@app.get("/health", tags=["health"])
+async def health(db: AsyncSession = Depends(get_db)):
+    """Liveness + readiness: проверка подключения к PostgreSQL."""
+    await db.execute(text("SELECT 1"))
+    return {"status": "ok"}
 
 
 @app.get("/")

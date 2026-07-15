@@ -1,15 +1,19 @@
 """
 Настройка подключения к базе данных PostgreSQL
 """
+import logging
 import os
 from pathlib import Path
-from dotenv import load_dotenv
 
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from dotenv import load_dotenv
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
-path = Path(__file__).parent.parent / ".env.example"
-load_dotenv(path)
+logger = logging.getLogger(__name__)
+
+_root = Path(__file__).resolve().parent
+load_dotenv(_root / ".env")
+load_dotenv(_root / ".env.example", override=False)
 
 # Конфигурация базы данных
 DB_HOST = os.getenv("DB_HOST", "localhost")

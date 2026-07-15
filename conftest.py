@@ -20,9 +20,10 @@ from database import Base, get_db
 from main import app
 from models import PhoneAddress
 
-# Загрузка переменных окружения
-env_path = Path(__file__).parent.parent / ".env.example"
-load_dotenv(env_path)
+# Загрузка переменных окружения (тестовые значения из .env / .env.example)
+_root = Path(__file__).resolve().parent
+load_dotenv(_root / ".env")
+load_dotenv(_root / ".env.example", override=False)
 
 # Конфигурация тестовой базы данных
 TEST_DB_HOST = os.getenv("TEST_DB_HOST", "localhost")

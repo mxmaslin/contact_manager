@@ -305,3 +305,12 @@ class TestRootEndpoint:
         assert "service" in data
         assert "version" in data
         assert "endpoints" in data
+
+
+class TestHealthEndpoint:
+    """Тесты для эндпоинта GET /health"""
+
+    async def test_health_ok(self, client: AsyncClient):
+        response = await client.get("/health")
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == {"status": "ok"}
